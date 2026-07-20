@@ -1,0 +1,134 @@
+import { neon } from "@neondatabase/serverless";
+import type { Audience, CoachLinks, KindKey } from "@/data/coaches";
+
+/**
+ * Accès à la base Neon de la galaxie (schéma `workout`).
+ * Sans DATABASE_URL, tout se dégrade proprement : site statique,
+ * candidature par e-mail.
+ */
+
+export function hasDb(): boolean {
+  return Boolean(process.env.DATABASE_URL);
+}
+
+function sql() {
+  return neon(process.env.DATABASE_URL!);
+}
+
+export interface Application {
+  id: number;
+  name: string;
+  kind: KindKey;
+  city: string;
+  remote: boolean;
+  audiences: Audience[];
+  description: string;
+  rate: string | null;
+  contact_email: string | null;
+  links: CoachLinks;
+  image_url: string | null;
+  status: "pending" | "approved" | "rejected";
+  created_at: string;
+}
+
+let schemaReady = false;
+
+async function ensureSchema(): Promise<void> {
+  if (schemaReady) return;
+  const q = sql();
+  await q`CREATE SCHEMA IF NOT EXISTS workout`;
+  await q`
+    CREATE TABLE IF NOT EXISTS workout.applications (
+      id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      name TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      city TEXT NOT NULL,
+      remote BOOLEAN NOT NULL DEFAULT false,
+      audiences JSONB NOT NULL DEFAULT '[]',
+      description TEXT NOT NULL,
+      rate TEXT,
+      contact_email TEXT,
+      links JSONB NOT NULL DEFAULT '{}',
+      image_url TEXT,
+      status TEXT NOT NULL DEFAULT 'pending',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      decided_at TIMESTAMPTZ
+    )`;
+  schemaReady = true;
+}
+
+export interface ApplicationFields {
+  name: string;
+  kind: KindKey;
+  city: string;
+  remote: boolean;
+  audiences: Audience[];
+  description: string;
+  rate: string | null;
+  links: CoachLinks;
+  imageUrl: string | null;
+}
+
+export async function insertApplication(
+  input: ApplicationFields & { contactEmail: string | null }
+): Promise<void> {
+  await ensureSchema();
+  await sql()`
+    INSERT INTO workout.applications
+      (name, kind, city, remote, audiences, description, rate, contact_email, links, image_url)
+    VALUES (${input.name}, ${input.kind}, ${input.city}, ${input.remote},
+            ${JSON.stringify(input.audiences)}::jsonb, ${input.description},
+            ${input.rate}, ${input.contactEmail},
+            ${JSON.stringify(input.links)}::jsonb, ${input.imageUrl})`;
+}
+
+export async function updateApplication(
+  id: number,
+  fields: ApplicationFields
+): Promise<void> {
+  await ensureSchema();
+  await sql()`
+    UPDATE workout.applications
+    SET name = ${fields.name}, kind = ${fields.kind}, city = ${fields.city},
+        remote = ${fields.remote},
+        audiences = ${JSON.stringify(fields.audiences)}::jsonb,
+        description = ${fields.description}, rate = ${fields.rate},
+        links = ${JSON.stringify(fields.links)}::jsonb,
+        image_url = ${fields.imageUrl}
+    WHERE id = ${id}`;
+}
+
+export async function listApplications(
+  status: Application["status"]
+): Promise<Application[]> {
+  await ensureSchema();
+  const rows = await sql()`
+    SELECT id, name, kind, city, remote, audiences, description, rate,
+           contact_email, links, image_url, status,
+           created_at::text AS created_at
+    FROM workout.applications
+    WHERE status = ${status}
+    ORDER BY created_at DESC
+    LIMIT 200`;
+  return rows as unknown as Application[];
+}
+
+export async function decideApplication(
+  id: number,
+  status: "approved" | "rejected"
+): Promise<void> {
+  await ensureSchema();
+  await sql()`
+    UPDATE workout.applications
+    SET status = ${status}, decided_at = now()
+    WHERE id = ${id}`;
+}
+
+export async function approvedApplications(): Promise<Application[]> {
+  if (!hasDb()) return [];
+  try {
+    return await listApplications("approved");
+  } catch {
+    return [];
+  }
+}
