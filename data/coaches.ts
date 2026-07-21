@@ -100,4 +100,4 @@ export const COACHES: Coach[] = [
  * Adresse de contact temporaire (repli e-mail du formulaire).
  * À remplacer par workout@ebok.fr après la Phase 0.
  */
-export const CONTACT_EMAIL = 'marley.ebok@gmail.com';
+export const CONTACT_EMAIL = 'contact@ebok.fr';
