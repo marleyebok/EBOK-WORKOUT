@@ -28,6 +28,7 @@ export interface Application {
   links: CoachLinks;
   image_url: string | null;
   status: "pending" | "approved" | "rejected";
+  owner_uid: string | null;
   created_at: string;
 }
 
@@ -74,16 +75,16 @@ export interface ApplicationFields {
 }
 
 export async function insertApplication(
-  input: ApplicationFields & { contactEmail: string | null }
+  input: ApplicationFields & { contactEmail: string | null; ownerUid: string | null }
 ): Promise<void> {
   await ensureSchema();
   await sql()`
     INSERT INTO workout.applications
-      (name, kind, city, remote, audiences, description, rate, contact_email, links, image_url)
+      (name, kind, city, remote, audiences, description, rate, contact_email, links, image_url, owner_uid)
     VALUES (${input.name}, ${input.kind}, ${input.city}, ${input.remote},
             ${JSON.stringify(input.audiences)}::jsonb, ${input.description},
             ${input.rate}, ${input.contactEmail},
-            ${JSON.stringify(input.links)}::jsonb, ${input.imageUrl})`;
+            ${JSON.stringify(input.links)}::jsonb, ${input.imageUrl}, ${input.ownerUid})`;
 }
 
 export async function updateApplication(
@@ -108,13 +109,51 @@ export async function listApplications(
   await ensureSchema();
   const rows = await sql()`
     SELECT id, name, kind, city, remote, audiences, description, rate,
-           contact_email, links, image_url, status,
+           contact_email, links, image_url, status, owner_uid,
            created_at::text AS created_at
     FROM workout.applications
     WHERE status = ${status}
     ORDER BY created_at DESC
     LIMIT 200`;
   return rows as unknown as Application[];
+}
+
+/** Fiche appartenant à un coach (par son ID Clerk), ou null. */
+export async function getApplicationByOwner(ownerUid: string): Promise<Application | null> {
+  await ensureSchema();
+  const rows = await sql()`
+    SELECT id, name, kind, city, remote, audiences, description, rate,
+           contact_email, links, image_url, status, owner_uid,
+           created_at::text AS created_at
+    FROM workout.applications
+    WHERE owner_uid = ${ownerUid}
+    ORDER BY created_at DESC
+    LIMIT 1`;
+  return (rows[0] as unknown as Application) ?? null;
+}
+
+/**
+ * Édition par le coach propriétaire de sa propre fiche.
+ * « Publiées directement » : une fiche déjà `approved` le reste (les modifs
+ * partent en ligne sans re-validation) ; une fiche `rejected` repasse en
+ * `pending` (nouvelle soumission) ; une fiche `pending` reste `pending`.
+ */
+export async function updateOwnApplication(
+  ownerUid: string,
+  id: number,
+  fields: ApplicationFields
+): Promise<void> {
+  await ensureSchema();
+  await sql()`
+    UPDATE workout.applications
+    SET name = ${fields.name}, kind = ${fields.kind}, city = ${fields.city},
+        remote = ${fields.remote},
+        audiences = ${JSON.stringify(fields.audiences)}::jsonb,
+        description = ${fields.description}, rate = ${fields.rate},
+        links = ${JSON.stringify(fields.links)}::jsonb,
+        image_url = ${fields.imageUrl},
+        status = CASE WHEN status = 'rejected' THEN 'pending' ELSE status END
+    WHERE id = ${id} AND owner_uid = ${ownerUid}`;
 }
 
 export async function decideApplication(

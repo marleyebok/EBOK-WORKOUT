@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
-import { AUDIENCES, CONTACT_EMAIL, KINDS, type KindKey } from "@/data/coaches";
-import { hasDb } from "@/lib/db";
+import { redirect } from "next/navigation";
+import { SignInButton, SignUpButton } from "@clerk/nextjs";
+import AuthNav from "@/components/AuthNav";
+import { AUDIENCES, KINDS, type KindKey } from "@/data/coaches";
+import { getApplicationByOwner, hasDb } from "@/lib/db";
+import { getUserId } from "@/lib/admin";
 import { submitApplication } from "./actions";
 
 export const metadata: Metadata = {
@@ -13,7 +17,7 @@ const ERRORS: Record<string, string> = {
   champs: "Le nom, la spécialité, la ville et la présentation sont obligatoires.",
   publics: "Coche au moins un public accueilli.",
   indisponible:
-    "Le formulaire n'est pas encore activé — utilisez le bouton e-mail ci-dessous.",
+    "Le formulaire n'est pas disponible pour le moment (base non configurée).",
 };
 
 export default async function CandidaterPage({
@@ -22,18 +26,22 @@ export default async function CandidaterPage({
   searchParams: Promise<{ erreur?: string }>;
 }) {
   const { erreur } = await searchParams;
+  const userId = await getUserId();
+  // Un coach qui a déjà une fiche gère tout depuis son espace.
+  if (userId && (await getApplicationByOwner(userId))) redirect("/mon-espace");
   const formEnabled = hasDb();
 
   return (
     <>
       <header className="site-header">
-        <div className="wrap">
+        <div className="wrap header-row">
           <a className="brand" href="/">
             <span className="brand-name">
               EBOK <em>WORKOUT</em>
             </span>
             <span className="brand-tag">trouve ton coach, progresse en individuel</span>
           </a>
+          <AuthNav />
         </div>
       </header>
 
@@ -52,7 +60,28 @@ export default async function CandidaterPage({
 
         {erreur && ERRORS[erreur] && <p className="form-error">{ERRORS[erreur]}</p>}
 
-        {formEnabled ? (
+        {!userId ? (
+          <div className="proposal-form login-form">
+            <p className="form-note">
+              Pour proposer ta fiche, connecte-toi ou crée ton compte EBOK — le
+              compte unique de toute la galaxie (une seule inscription pour Event,
+              Mercato, Workout…).
+            </p>
+            <div className="auth-nav">
+              <SignInButton mode="modal">
+                <button className="auth-link" type="button">Se connecter</button>
+              </SignInButton>
+              <SignUpButton mode="modal">
+                <button className="auth-cta" type="button">Créer un compte</button>
+              </SignUpButton>
+            </div>
+          </div>
+        ) : !formEnabled ? (
+          <p className="form-error">
+            Le formulaire est momentanément indisponible (base de données non
+            configurée).
+          </p>
+        ) : (
           <form className="proposal-form" action={submitApplication}>
             <label>
               Nom ou nom d&apos;activité *
@@ -139,7 +168,7 @@ export default async function CandidaterPage({
             </label>
 
             <label>
-              Ton e-mail (pour te répondre, jamais publié)
+              E-mail de contact (optionnel — sinon celui de ton compte ; jamais publié)
               <input name="email" type="email" maxLength={120} placeholder="toi@exemple.fr" />
             </label>
 
@@ -161,22 +190,6 @@ export default async function CandidaterPage({
               publication.
             </p>
           </form>
-        ) : (
-          <div className="form-fallback">
-            <p>
-              Le formulaire en ligne arrive très bientôt. En attendant, envoie
-              ta candidature par e-mail : nom, spécialité, ville, présentation,
-              tarifs et liens.
-            </p>
-            <a
-              className="submit-btn"
-              href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-                "EBOK Workout — candidature coach partenaire"
-              )}`}
-            >
-              Candidater par e-mail
-            </a>
-          </div>
         )}
       </main>
 

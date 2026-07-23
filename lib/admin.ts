@@ -1,4 +1,13 @@
-import { currentUser } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@clerk/nextjs/server";
+
+/** ID de l'utilisateur Clerk connecté (ou null), sans jamais lever. */
+export async function getUserId(): Promise<string | null> {
+  try {
+    return (await auth()).userId;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Autorisation admin — déléguée à CLERK (compte unique de la galaxie EBOK).

@@ -1,3 +1,4 @@
+import AuthNav from "@/components/AuthNav";
 import Directory from "@/components/Directory";
 import { COACHES, type Coach } from "@/data/coaches";
 import { approvedApplications } from "@/lib/db";
@@ -23,13 +24,14 @@ export default async function Home() {
   return (
     <>
       <header className="site-header">
-        <div className="wrap">
+        <div className="wrap header-row">
           <a className="brand" href="/">
             <span className="brand-name">
               EBOK <em>WORKOUT</em>
             </span>
             <span className="brand-tag">trouve ton coach, progresse en individuel</span>
           </a>
+          <AuthNav />
         </div>
       </header>
 
