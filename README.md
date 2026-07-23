@@ -30,18 +30,24 @@ les accompagnent :
   candidatés dans la base Neon de la galaxie (schéma `workout`, créé
   automatiquement).
 - Formulaire `/candidater` avec photo (Vercel Blob) et champ-piège anti-spam.
-- Admin `/admin` : publier, refuser, modifier, retirer un profil
-  (mot de passe provisoire, remplacé par le compte unique Clerk en Phase 3).
+- Admin `/admin` : publier, refuser, modifier, retirer un profil.
+  Connexion via **Clerk** (compte unique de la galaxie EBOK) : admin =
+  e-mail `marley.ebok@gmail.com` (allowlist serveur, voir `lib/admin.ts`).
 - Barre galaxie commune (`public/ebok-galaxy.js`).
 
 ## Activer le formulaire et l'admin
 
 Dans Vercel → projet EBOK-WORKOUT → Settings → Environment Variables :
 
-| Variable | Valeur |
-|---|---|
-| `DATABASE_URL` | La « Connection string » du projet Neon « ebok » (le même que Médias) |
-| `ADMIN_PASSWORD` | Le mot de passe de la page `/admin` |
+| Variable | Valeur | Secret ? |
+|---|---|---|
+| `DATABASE_URL` | « Connection string » du projet Neon « ebok » (le même que les autres apps) | 🔒 |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | `pk_live_…` — publique, même clé pour toute la galaxie | non |
+| `CLERK_SECRET_KEY` | `sk_live_…` — clé serveur Clerk, la même que la galaxie | 🔒 |
+| `ADMIN_EMAILS` | *(optionnel)* e-mails admin additionnels, séparés par des virgules | non |
+
+Côté **Clerk** : ajouter `workout` aux *allowed subdomains* (comme `event`).
+L'admin se connecte alors via Google avec `marley.ebok@gmail.com`.
 
 Photos : onglet **Storage** → Create Database → **Blob** → connecter
 (`BLOB_READ_WRITE_TOKEN` est injectée automatiquement). Puis Redeploy.

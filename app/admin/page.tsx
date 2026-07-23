@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { SignIn, UserButton } from "@clerk/nextjs";
+import { currentUser } from "@clerk/nextjs/server";
 import { AUDIENCES, KINDS, type KindKey } from "@/data/coaches";
 import { hasDb, listApplications, type Application } from "@/lib/db";
 import { LINK_KEYS } from "@/lib/parse";
-import { adminConfigured, isAdmin } from "@/lib/admin-session";
-import { decide, edit, login, logout } from "./actions";
+import { isAdminEmail, primaryEmail } from "@/lib/admin";
+import { decide, edit } from "./actions";
 
 export const metadata: Metadata = {
   title: "Administration — EBOK Workout",
@@ -160,13 +162,9 @@ function ApplicationCard({ app }: { app: Application }) {
   );
 }
 
-export default async function AdminPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ erreur?: string }>;
-}) {
-  const { erreur } = await searchParams;
-  const authed = await isAdmin();
+export default async function AdminPage() {
+  const user = await currentUser();
+  const authed = isAdminEmail(primaryEmail(user));
 
   let pending: Application[] = [];
   let approved: Application[] = [];
@@ -191,22 +189,21 @@ export default async function AdminPage({
         </h1>
       </section>
 
-      {!adminConfigured() ? (
-        <p className="form-error">
-          L&apos;administration n&apos;est pas encore activée : ajoutez la variable
-          d&apos;environnement <code>ADMIN_PASSWORD</code> (voir README).
-        </p>
+      {!user ? (
+        <div className="proposal-form login-form">
+          <p className="form-note">
+            Connecte-toi avec ton compte EBOK pour administrer l&apos;annuaire.
+          </p>
+          <SignIn routing="hash" />
+        </div>
       ) : !authed ? (
-        <form className="proposal-form login-form" action={login}>
-          {erreur === "mdp" && <p className="form-error">Mot de passe incorrect.</p>}
-          <label>
-            Mot de passe administrateur
-            <input name="password" type="password" required autoFocus />
-          </label>
-          <button className="submit-btn" type="submit">
-            Se connecter
-          </button>
-        </form>
+        <div className="proposal-form login-form">
+          <p className="form-error">
+            Le compte <strong>{primaryEmail(user)}</strong> n&apos;est pas administrateur.
+            Connecte-toi avec le compte propriétaire (marley.ebok@gmail.com).
+          </p>
+          <UserButton />
+        </div>
       ) : (
         <>
           <div className="admin-bar">
@@ -215,11 +212,7 @@ export default async function AdminPage({
               attente · <strong>{approved.length}</strong> profil
               {approved.length > 1 ? "s" : ""} publié{approved.length > 1 ? "s" : ""}
             </p>
-            <form action={logout}>
-              <button className="reject-btn" type="submit">
-                Se déconnecter
-              </button>
-            </form>
+            <UserButton />
           </div>
 
           {!hasDb() && (

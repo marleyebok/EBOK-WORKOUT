@@ -54,6 +54,10 @@ async function ensureSchema(): Promise<void> {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
       decided_at TIMESTAMPTZ
     )`;
+  // Phase 2 (comptes coachs) : rattache une candidature au coach Clerk qui l'a
+  // créée. Nullable : les candidatures anonymes (par e-mail) restent sans
+  // propriétaire. Ajoutée dès maintenant pour ne pas re-migrer plus tard.
+  await q`ALTER TABLE workout.applications ADD COLUMN IF NOT EXISTS owner_uid TEXT`;
   schemaReady = true;
 }
 
