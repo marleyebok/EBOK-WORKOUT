@@ -34,8 +34,18 @@ export function primaryEmail(user: ClerkUser): string | null {
   return primary?.emailAddress ?? null;
 }
 
+/** Utilisateur Clerk courant, sans jamais lever (clé secrète absente, erreur
+ *  réseau transitoire…) : renvoie null en cas de souci plutôt que de casser
+ *  la page. */
+export async function getCurrentUserSafe(): Promise<ClerkUser> {
+  try {
+    return await currentUser();
+  } catch {
+    return null;
+  }
+}
+
 /** Vrai si l'utilisateur Clerk connecté est administrateur. */
 export async function isAdmin(): Promise<boolean> {
-  const user = await currentUser();
-  return isAdminEmail(primaryEmail(user));
+  return isAdminEmail(primaryEmail(await getCurrentUserSafe()));
 }

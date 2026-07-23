@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { SignIn, UserButton } from "@clerk/nextjs";
-import { currentUser } from "@clerk/nextjs/server";
 import { AUDIENCES, KINDS, type KindKey } from "@/data/coaches";
 import { hasDb, listApplications, type Application } from "@/lib/db";
 import { LINK_KEYS } from "@/lib/parse";
-import { isAdminEmail, primaryEmail } from "@/lib/admin";
+import { getCurrentUserSafe, isAdminEmail, primaryEmail } from "@/lib/admin";
 import { decide, edit } from "./actions";
 
 export const metadata: Metadata = {
@@ -163,7 +162,7 @@ function ApplicationCard({ app }: { app: Application }) {
 }
 
 export default async function AdminPage() {
-  const user = await currentUser();
+  const user = await getCurrentUserSafe();
   const authed = isAdminEmail(primaryEmail(user));
 
   let pending: Application[] = [];

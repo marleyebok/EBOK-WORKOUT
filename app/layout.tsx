@@ -27,7 +27,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ClerkProvider>
+    <ClerkProvider
+      publishableKey={
+        process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || "pk_live_Y2xlcmsuZWJvay5mciQ"
+      }
+    >
       <html lang="fr" className={`${anton.variable} ${inter.variable}`}>
         <body>
           {/* Barre commune de la galaxie EBOK (fichier identique dans toutes les apps) */}
