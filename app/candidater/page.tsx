@@ -4,6 +4,7 @@ import { SignInButton, SignUpButton } from "@clerk/nextjs";
 import AuthNav from "@/components/AuthNav";
 import { AUDIENCES, KINDS, type KindKey } from "@/data/coaches";
 import { getApplicationByOwner, hasDb } from "@/lib/db";
+import { uploadsEnabled } from "@/lib/images";
 import { getUserId } from "@/lib/admin";
 import { submitApplication } from "./actions";
 
@@ -162,10 +163,17 @@ export default async function CandidaterPage({
               </label>
             </fieldset>
 
-            <label>
-              Photo de profil (optionnel, image de 2 Mo max)
-              <input name="image" type="file" accept="image/*" />
-            </label>
+            {uploadsEnabled() ? (
+              <label>
+                Photo de profil (optionnel, image de 2 Mo max)
+                <input name="image" type="file" accept="image/*" />
+              </label>
+            ) : (
+              <p className="form-note">
+                📷 L&apos;envoi de photos n&apos;est pas encore activé — tu pourras
+                ajouter ta photo plus tard depuis ton espace coach.
+              </p>
+            )}
 
             <label>
               E-mail de contact (optionnel — sinon celui de ton compte ; jamais publié)

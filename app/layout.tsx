@@ -31,6 +31,8 @@ export default function RootLayout({
       publishableKey={
         process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || "pk_live_Y2xlcmsuZWJvay5mciQ"
       }
+      signInFallbackRedirectUrl="/mon-espace"
+      signUpFallbackRedirectUrl="/mon-espace"
     >
       <html lang="fr" className={`${anton.variable} ${inter.variable}`}>
         <body>

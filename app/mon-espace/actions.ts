@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { KINDS, type KindKey } from "@/data/coaches";
 import { getApplicationByOwner, updateOwnApplication } from "@/lib/db";
-import { cleanUrl, parseAudiences, parseLinks } from "@/lib/parse";
+import { parseAudiences, parseLinks } from "@/lib/parse";
+import { uploadImage } from "@/lib/images";
 import { getUserId } from "@/lib/admin";
 
 /**
@@ -26,7 +27,13 @@ export async function editOwn(formData: FormData): Promise<void> {
   const description = String(formData.get("description") ?? "").trim().slice(0, 600);
   const rate = String(formData.get("rate") ?? "").trim().slice(0, 60) || null;
   const links = parseLinks(formData);
-  const imageUrl = cleanUrl(formData.get("image_url")) ?? null;
+
+  // Photo : nouvelle image téléversée (Vercel Blob) sinon on garde l'existante ;
+  // case « retirer » pour l'enlever.
+  const image = formData.get("image");
+  const uploaded = await uploadImage(image instanceof File ? image : null);
+  const removePhoto = formData.get("remove_photo") === "on";
+  const imageUrl = removePhoto ? null : (uploaded ?? fiche.image_url);
 
   if (name && city && description && kind in KINDS && audiences.length > 0) {
     await updateOwnApplication(userId, fiche.id, {

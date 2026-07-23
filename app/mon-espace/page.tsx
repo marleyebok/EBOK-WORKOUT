@@ -4,6 +4,7 @@ import AuthNav from "@/components/AuthNav";
 import { AUDIENCES, KINDS, type KindKey } from "@/data/coaches";
 import { LINK_KEYS } from "@/lib/parse";
 import { getApplicationByOwner, type Application } from "@/lib/db";
+import { uploadsEnabled } from "@/lib/images";
 import { getUserId } from "@/lib/admin";
 import { editOwn } from "./actions";
 
@@ -110,10 +111,32 @@ function EditForm({ fiche }: { fiche: Application }) {
           </label>
         ))}
       </fieldset>
-      <label>
-        URL de la photo (optionnel — vider pour retirer)
-        <input name="image_url" type="text" defaultValue={fiche.image_url ?? ""} placeholder="https://…" />
-      </label>
+      <fieldset>
+        <legend>Photo de profil</legend>
+        {fiche.image_url && (
+          <div className="photo-current">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={fiche.image_url} alt="Photo actuelle" className="photo-preview" />
+            <label className="checkline">
+              <input type="checkbox" name="remove_photo" />
+              Retirer la photo
+            </label>
+          </div>
+        )}
+        {uploadsEnabled() ? (
+          <label>
+            {fiche.image_url ? "Remplacer par une nouvelle photo" : "Ajouter une photo"}{" "}
+            (image 2 Mo max)
+            <input name="image" type="file" accept="image/*" />
+          </label>
+        ) : (
+          <p className="form-note">
+            📷 L&apos;envoi de photos n&apos;est pas encore activé (stockage Vercel
+            Blob à connecter — voir README). Ta fiche fonctionne sans photo en
+            attendant.
+          </p>
+        )}
+      </fieldset>
       <button className="submit-btn" type="submit">
         Enregistrer ma fiche
       </button>

@@ -181,6 +181,9 @@ export default async function AdminPage() {
 
   return (
     <main className="wrap form-wrap admin-wrap">
+      <p className="back-link-row">
+        <a className="back-link" href="/">← Retour au site</a>
+      </p>
       <section className="hero hero-compact">
         <span className="eyebrow">EBOK Workout</span>
         <h1>
@@ -193,7 +196,7 @@ export default async function AdminPage() {
           <p className="form-note">
             Connecte-toi avec ton compte EBOK pour administrer l&apos;annuaire.
           </p>
-          <SignIn routing="hash" />
+          <SignIn routing="hash" fallbackRedirectUrl="/admin" />
         </div>
       ) : !authed ? (
         <div className="proposal-form login-form">

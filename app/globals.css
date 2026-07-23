@@ -670,3 +670,34 @@ body {
   background: rgba(211, 47, 47, 0.14);
   color: #d32f2f;
 }
+
+/* ---- Retour, lien admin, aperçu photo ---- */
+.back-link-row {
+  margin-bottom: 6px;
+}
+.back-link {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+}
+.back-link:hover {
+  color: var(--gold-dark);
+}
+.auth-admin {
+  color: var(--gold-dark);
+  font-weight: 700;
+}
+.photo-current {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.photo-preview {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
