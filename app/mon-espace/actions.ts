@@ -49,6 +49,10 @@ export async function editOwn(formData: FormData): Promise<void> {
     });
     revalidatePath("/");
     revalidatePath("/mon-espace");
+    // Une fiche déjà en ligne le reste (modifs publiées directement) ;
+    // sinon elle (re)part en validation.
+    const etat = fiche.status === "approved" ? "enligne" : "attente";
+    redirect(`/mon-espace/merci?etat=${etat}`);
   }
   redirect("/mon-espace");
 }

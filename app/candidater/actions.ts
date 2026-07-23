@@ -56,5 +56,5 @@ export async function submitApplication(formData: FormData): Promise<void> {
     contactEmail,
     ownerUid: userId,
   });
-  redirect("/mon-espace");
+  redirect("/mon-espace/merci?etat=cree");
 }

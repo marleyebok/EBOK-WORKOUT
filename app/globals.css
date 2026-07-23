@@ -701,3 +701,20 @@ body {
   border-radius: 12px;
   border: 1px solid var(--line);
 }
+
+/* ---- Page de confirmation (fiche enregistrée) ---- */
+.merci-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+.btn-ghost-link {
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+}
+.btn-ghost-link:hover {
+  color: var(--gold-dark);
+}
