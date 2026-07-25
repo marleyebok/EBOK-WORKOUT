@@ -204,7 +204,7 @@ export default async function CandidaterPage({
       <footer className="site-footer">
         <div className="wrap">
           EBOK Workout — un outil de la galaxie{" "}
-          <a href="https://ebok-basketball.vercel.app">EBOK Basketball</a> · © 2026
+          <a href="https://ebok.fr">EBOK Basketball</a> · © 2026
         </div>
       </footer>
     </>

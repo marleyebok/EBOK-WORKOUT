@@ -65,7 +65,7 @@ export const COACHES: Coach[] = [
     description:
       "Profil d'exemple : coach diplômé qui propose des séances individuelles techniques — remplace-le en candidatant via « Devenir coach partenaire ».",
     rate: '40 €/séance',
-    links: { site: 'https://ebok-basketball.vercel.app' },
+    links: { site: 'https://ebok.fr' },
     example: true,
   },
   {
@@ -78,7 +78,7 @@ export const COACHES: Coach[] = [
     description:
       "Profil d'exemple : préparateur physique spécialisé basket — renfo, prévention des blessures, athlétisation, suivi à distance possible.",
     rate: 'à partir de 35 €/séance',
-    links: { site: 'https://ebok-basketball.vercel.app' },
+    links: { site: 'https://ebok.fr' },
     example: true,
   },
   {
@@ -91,7 +91,7 @@ export const COACHES: Coach[] = [
     description:
       "Profil d'exemple : spécialiste de la mécanique de tir — analyse vidéo, correction gestuelle et volume de tir encadré.",
     rate: '45 €/séance',
-    links: { site: 'https://ebok-basketball.vercel.app' },
+    links: { site: 'https://ebok.fr' },
     example: true,
   },
 ];
